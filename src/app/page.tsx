@@ -5,6 +5,7 @@ import { SEEDED_BRANCHES } from "@/data/branches";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { StoreCard } from "@/components/StoreCard";
+import { LocationSearchPreview } from "@/components/LocationSearchPreview";
 
 export const metadata: Metadata = {
   title: "FreshMart | Neighbourhood Supermarket & Delivery Finder",
@@ -46,7 +47,8 @@ export default function HomePage() {
                 Browse all neighbourhood branches, check store hours and delivery zones,
                 and get everyday essentials delivered straight to your doorstep.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <LocationSearchPreview />
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/stores"
                   className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
