@@ -115,9 +115,9 @@ task3-maps-location-features-retail/
 ## Build Progress (9-Day Plan)
 
 - [x] **Day 1 — Foundation & Sandbox Setup:** Next.js + Tailwind + TS scaffold, ESLint, Prettier, Vitest, Zod, Leaflet, `.env.example`/`.env.local`, live Geoapify sandbox API key verified, 8 seeded Ahmedabad branches, Haversine distance engine & unit tests
-- [ ] **Day 2 — SSR/SSG Public Pages & SEO Layer:** `/`, `/stores`, `/stores/[slug]`, `sitemap.xml`, `robots.txt`, JSON-LD `GroceryStore` schema
-- [ ] **Day 3 — Geocoding & Address Autocomplete:** Server-side Geoapify proxy APIs + debounced autocomplete UI
-- [ ] **Day 4 — Distance Calculation & Delivery-Radius Rules:** API endpoint + eligibility result panel
+- [x] **Day 2 — SSR/SSG Public Pages & SEO Layer:** `/`, `/stores`, `/stores/[slug]`, `sitemap.xml`, `robots.txt`, JSON-LD `GroceryStore` schema
+- [x] **Day 3 — Geocoding & Address Autocomplete:** Server-side Geoapify proxy APIs + debounced autocomplete UI
+- [x] **Day 4 — Distance Calculation & Delivery-Radius Rules:** API endpoint + eligibility result panel
 - [ ] **Day 5 — Interactive Map View:** Leaflet map with markers, delivery radius circles, user pin & list sync
 - [ ] **Day 6 — Failure Handling, Timeouts & Retries:** `AbortController`, exponential backoff + jitter, fallback mode
 - [ ] **Day 7 — Secure Webhooks:** HMAC-SHA256 verification, replay protection, idempotency & CLI test sender
