@@ -94,10 +94,10 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Featured Neighbourhood Branches
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                 Popular FreshMart stores with fast local delivery.
               </p>
             </div>

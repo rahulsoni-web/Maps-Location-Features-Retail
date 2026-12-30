@@ -6,6 +6,7 @@ import { SEEDED_BRANCHES } from "@/data/branches";
 import { getServerEnv } from "@/lib/env";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { StoreMapDynamic } from "@/components/map/StoreMapDynamic";
 
 interface StoreDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -175,6 +176,18 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="mt-8 border-t border-slate-100 pt-6">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Location &amp; Delivery Radius Map
+            </h2>
+            <StoreMapDynamic
+              branches={[branch]}
+              highlightedBranchId={branch.id}
+              heightClassName="h-[320px]"
+              singleBranchZoom={13}
+            />
           </section>
         </article>
       </main>
