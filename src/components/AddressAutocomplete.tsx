@@ -26,6 +26,7 @@ export function AddressAutocomplete({
   const [isLocating, setIsLocating] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [error, setError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const skipNextFetchRef = useRef(false);
 
   // Close dropdown when clicking outside
@@ -90,7 +91,7 @@ export function AddressAutocomplete({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, retryNonce]);
 
   function handleChoose(item: AddressSuggestion) {
     skipNextFetchRef.current = true;
@@ -242,9 +243,24 @@ export function AddressAutocomplete({
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-xs font-medium text-rose-600">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+        >
+          <span>{error}</span>
+          {query.trim().length >= 2 && (
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setRetryNonce((prev) => prev + 1);
+              }}
+              className="rounded border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
+            >
+              Retry
+            </button>
+          )}
+        </div>
       )}
 
       {isOpen && (

@@ -1,4 +1,5 @@
 import { getServerEnv } from "@/lib/env";
+import { fetchWithRetry } from "@/lib/http/fetchWithRetry";
 import type { AddressSuggestion, Coordinates } from "@/lib/types";
 
 interface GeoapifyFeature {
@@ -21,13 +22,25 @@ interface GeoapifyResponse {
   message?: string;
 }
 
-function normalizeFeature(feature: GeoapifyFeature, index: number): AddressSuggestion | null {
+// Lightweight in-memory TTL cache for autocomplete queries (60s)
+const CACHE_TTL_MS = 60_000;
+const autocompleteCache = new Map<
+  string,
+  { expiresAt: number; data: AddressSuggestion[] }
+>();
+
+function normalizeFeature(
+  feature: GeoapifyFeature,
+  index: number
+): AddressSuggestion | null {
   const props = feature.properties;
   if (typeof props.lat !== "number" || typeof props.lon !== "number") {
     return null;
   }
 
-  const label = props.formatted || [props.address_line1, props.address_line2].filter(Boolean).join(", ");
+  const label =
+    props.formatted ||
+    [props.address_line1, props.address_line2].filter(Boolean).join(", ");
   if (!label) return null;
 
   return {
@@ -47,8 +60,18 @@ function normalizeFeature(feature: GeoapifyFeature, index: number): AddressSugge
 export async function autocompleteAddress(query: string): Promise<AddressSuggestion[]> {
   const env = getServerEnv();
 
+  if (env.simulateGeoFailure) {
+    throw new Error("Simulated upstream Geoapify outage (GEO_SIMULATE_FAILURE=true)");
+  }
+
   if (!env.isGeoapifyConfigured) {
     throw new Error("GEOAPIFY_API_KEY is not configured in .env.local");
+  }
+
+  const cacheKey = query.trim().toLowerCase();
+  const cached = autocompleteCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
   }
 
   const url = new URL(`${env.geoapifyBaseUrl}/v1/geocode/autocomplete`);
@@ -58,26 +81,41 @@ export async function autocompleteAddress(query: string): Promise<AddressSuggest
   url.searchParams.set("filter", "countrycode:in");
   url.searchParams.set("apiKey", env.geoapifyApiKey);
 
-  const response = await fetch(url.toString(), {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Geoapify autocomplete failed with status ${response.status}`);
-  }
+  const response = await fetchWithRetry(
+    url.toString(),
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+    {
+      timeoutMs: env.geoApiTimeoutMs,
+      maxRetries: env.geoApiMaxRetries,
+    }
+  );
 
   const data = (await response.json()) as GeoapifyResponse;
   const features = Array.isArray(data.features) ? data.features : [];
-
-  return features
+  const normalized = features
     .map((feature, idx) => normalizeFeature(feature, idx))
     .filter((item): item is AddressSuggestion => item !== null);
+
+  autocompleteCache.set(cacheKey, {
+    expiresAt: Date.now() + CACHE_TTL_MS,
+    data: normalized,
+  });
+
+  return normalized;
 }
 
-export async function reverseGeocode(coords: Coordinates): Promise<AddressSuggestion | null> {
+export async function reverseGeocode(
+  coords: Coordinates
+): Promise<AddressSuggestion | null> {
   const env = getServerEnv();
+
+  if (env.simulateGeoFailure) {
+    throw new Error("Simulated upstream Geoapify outage (GEO_SIMULATE_FAILURE=true)");
+  }
 
   if (!env.isGeoapifyConfigured) {
     throw new Error("GEOAPIFY_API_KEY is not configured in .env.local");
@@ -89,15 +127,18 @@ export async function reverseGeocode(coords: Coordinates): Promise<AddressSugges
   url.searchParams.set("lang", "en");
   url.searchParams.set("apiKey", env.geoapifyApiKey);
 
-  const response = await fetch(url.toString(), {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Geoapify reverse geocode failed with status ${response.status}`);
-  }
+  const response = await fetchWithRetry(
+    url.toString(),
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+    {
+      timeoutMs: env.geoApiTimeoutMs,
+      maxRetries: env.geoApiMaxRetries,
+    }
+  );
 
   const data = (await response.json()) as GeoapifyResponse;
   const first = data.features?.[0];
