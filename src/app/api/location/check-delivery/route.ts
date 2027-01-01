@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { SEEDED_BRANCHES } from "@/data/branches";
+import { getRuntimeBranches } from "@/lib/store/branchStore";
 import { evaluateDeliveryEligibility } from "@/lib/geo/distance";
 
 const CheckDeliverySchema = z.object({
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const { lat, lng, label } = parsed.data;
   const result = evaluateDeliveryEligibility(
     { lat, lng },
-    SEEDED_BRANCHES,
+    getRuntimeBranches(),
     label
   );
 
